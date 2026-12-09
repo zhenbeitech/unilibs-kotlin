@@ -1,0 +1,2 @@
+tech.zhenbei.unilibs.redis.config.RedisTemplateAutoConfiguration
+tech.zhenbei.unilibs.redis.config.RedissonAutoConfiguration

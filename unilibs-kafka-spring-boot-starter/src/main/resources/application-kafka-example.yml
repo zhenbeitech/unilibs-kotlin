@@ -1,0 +1,109 @@
+# Kafka 配置示例
+# 说明：统一使用 Spring Boot 原生配置 spring.kafka.* 前缀
+
+spring:
+  kafka:
+    # Kafka 服务器地址（必需）
+    bootstrap-servers: localhost:9092
+    # bootstrap-servers: kafka1:9092,kafka2:9092,kafka3:9092  # 集群模式
+
+    # 消费者配置
+    consumer:
+      # 消费者组 ID（必需）
+      group-id: my-consumer-group
+      # 是否自动提交偏移量
+      enable-auto-commit: true
+      # 自动提交间隔
+      auto-commit-interval: 1000ms
+      # 偏移量重置策略: earliest, latest, none
+      auto-offset-reset: earliest
+      # 最大拉取记录数
+      max-poll-records: 500
+      # 心跳间隔
+      heartbeat-interval: 3000ms
+      # Key 反序列化器
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Value 反序列化器
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    # 生产者配置
+    producer:
+      # 消息确认机制: 0=不等待, 1=leader确认, all/-1=所有副本确认
+      acks: all
+      # 重试次数
+      retries: 3
+      # 批量发送大小（字节）
+      batch-size: 16384
+      # 发送延迟（毫秒），用于批量发送
+      linger-ms: 1
+      # 生产者内存缓冲区大小（字节）
+      buffer-memory: 33554432
+      # 单条消息最大值（字节）
+      max-request-size: 1048576
+      # Key 序列化器
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # Value 序列化器
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 压缩类型: none, gzip, snappy, lz4, zstd
+      compression-type: none
+
+    # 监听器配置
+    listener:
+      # 监听器类型: single, batch
+      type: single
+      # 确认模式: record, batch, time, count, count_time, manual, manual_immediate
+      ack-mode: batch
+      # 并发数
+      concurrency: 3
+      # 轮询超时
+      poll-timeout: 3000ms
+
+    # 管理配置
+    admin:
+      # 自动创建 topic
+      auto-create: false
+
+    # SASL 认证配置（可选）
+    # 注意：properties 下的配置会直接传递给 Kafka 客户端
+    properties:
+    # 取消注释以下配置启用 SASL 认证
+    # security.protocol: SASL_PLAINTEXT
+    # sasl.mechanism: PLAIN
+    # sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="your-username" password="your-password";
+
+---
+# 开发环境配置
+spring:
+  config:
+    activate:
+      on-profile: dev
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: dev-group
+    producer:
+      acks: 1
+      retries: 0
+
+---
+# 生产环境配置
+spring:
+  config:
+    activate:
+      on-profile: prod
+  kafka:
+    bootstrap-servers: kafka1:9092,kafka2:9092,kafka3:9092
+    consumer:
+      group-id: prod-group
+      enable-auto-commit: false  # 生产环境建议手动提交
+    producer:
+      acks: all
+      retries: 3
+      compression-type: lz4  # 生产环境启用压缩
+    
+    # 生产环境 SASL 认证（推荐使用环境变量）
+    properties:
+      security.protocol: SASL_PLAINTEXT
+      sasl.mechanism: PLAIN
+      sasl.jaas.config: org.apache.kafka.common.security.plain.PlainLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+

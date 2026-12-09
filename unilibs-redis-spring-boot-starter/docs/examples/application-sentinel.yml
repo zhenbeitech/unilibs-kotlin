@@ -1,0 +1,36 @@
+# Redis 哨兵模式配置示例
+
+spring:
+  data:
+    redis:
+      # 哨兵配置
+      sentinel:
+        # 主节点名称（在哨兵配置中定义）
+        master: mymaster
+        # 哨兵节点列表
+        nodes:
+          - 192.168.1.201:26379
+          - 192.168.1.202:26379
+          - 192.168.1.203:26379
+        # 哨兵密码（如果设置了）
+        password: sentinelpassword
+      
+      # Redis 密码（主从节点密码）
+      password: redispassword
+      
+      # 数据库索引
+      database: 0
+      
+      # 连接超时
+      timeout: 10s
+      
+      # Lettuce 连接池配置
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+          max-wait: 10s
+
+# Redisson 会自动适配哨兵模式
+# 无需额外配置

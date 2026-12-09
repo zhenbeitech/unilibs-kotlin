@@ -1,0 +1,83 @@
+# Redis 生产环境配置示例
+
+spring:
+  data:
+    redis:
+      host: redis.production.example.com
+      port: 6379
+      password: ${REDIS_PASSWORD}  # 从环境变量读取
+      database: 0
+      
+      # 生产环境建议使用较短的超时
+      timeout: 3s
+      
+      # Lettuce 配置
+      lettuce:
+        pool:
+          # 根据实际并发量调整
+          max-active: 32
+          max-idle: 16
+          min-idle: 4
+          max-wait: 5s
+        shutdown-timeout: 100ms
+  
+  # 缓存配置
+  cache:
+    type: redis
+    redis:
+      time-to-live: 30m
+      cache-null-values: false
+      key-prefix: "${spring.application.name}:cache:"
+      use-key-prefix: true
+
+# 生产环境日志级别
+logging:
+  level:
+    org.springframework.data.redis: INFO
+    org.redisson: WARN
+    io.lettuce.core: WARN
+
+# 监控配置（可选）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+
+# Redis 健康检查
+management:
+  health:
+    redis:
+      enabled: true
+
+# 应用配置
+---
+# 针对不同环境的配置分离
+spring:
+  config:
+    activate:
+      on-profile: prod
+  
+  data:
+    redis:
+      # 生产环境使用集群
+      cluster:
+        nodes:
+          - redis-node-1.prod:6379
+          - redis-node-2.prod:6379
+          - redis-node-3.prod:6379
+        max-redirects: 5
+      password: ${REDIS_PASSWORD}
+      
+      lettuce:
+        pool:
+          max-active: 64  # 高并发场景
+          max-idle: 32
+          min-idle: 8
+          max-wait: 3s

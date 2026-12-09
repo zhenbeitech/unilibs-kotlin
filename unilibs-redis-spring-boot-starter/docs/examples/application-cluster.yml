@@ -1,0 +1,40 @@
+# Redis 集群模式配置示例
+
+spring:
+  data:
+    redis:
+      # 集群节点列表
+      cluster:
+        nodes:
+          - 192.168.1.101:6379
+          - 192.168.1.102:6379
+          - 192.168.1.103:6379
+          - 192.168.1.104:6379
+          - 192.168.1.105:6379
+          - 192.168.1.106:6379
+        # 最大重定向次数
+        max-redirects: 3
+      
+      # 集群密码（如果设置了）
+      password: yourpassword
+      
+      # 连接超时
+      timeout: 10s
+      
+      # Lettuce 连接池配置
+      lettuce:
+        pool:
+          max-active: 16  # 集群模式建议增大连接数
+          max-idle: 8
+          min-idle: 2
+          max-wait: 10s
+        # 集群拓扑刷新配置
+        cluster:
+          refresh:
+            # 启用自适应拓扑刷新
+            adaptive: true
+            # 定期刷新间隔
+            period: 60s
+
+# Redisson 会自动适配集群模式
+# 无需额外配置

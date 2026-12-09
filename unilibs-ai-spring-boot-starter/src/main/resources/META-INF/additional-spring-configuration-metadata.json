@@ -1,0 +1,125 @@
+{
+  "properties": [
+    {
+      "name": "unilibs.ai.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "总开关：false 时整个 starter 静默退出（不注册任何 Bean）。"
+    },
+    {
+      "name": "unilibs.ai.default-provider",
+      "type": "java.lang.String",
+      "description": "默认 provider 名（请求未显式指定 provider 时路由目标）。providers 非空时必填，缺失启动失败。"
+    },
+    {
+      "name": "unilibs.ai.routing",
+      "type": "java.util.Map<java.lang.String,java.lang.String>",
+      "description": "operation → provider 路由表（P1）。优先级：请求显式 provider > 本表 > default-provider。value 必须是已存在的 provider 名，否则启动失败。"
+    },
+    {
+      "name": "unilibs.ai.concurrency.max-concurrent",
+      "type": "java.lang.Integer",
+      "defaultValue": 4,
+      "description": "批量执行（AiBatchExecutor）最大并发数（虚拟线程之上的防雪崩闸；真实瓶颈是 provider rate-limit.requests-per-minute）。"
+    },
+    {
+      "name": "unilibs.ai.providers",
+      "type": "java.util.Map<java.lang.String,tech.zhenbei.unilibs.ai.properties.UniAiProperties$ProviderProperties>",
+      "description": "命名 provider 集合（key=provider 名）。每个 provider：base-url/api-key/chat-path/model/temperature/max-tokens/timeout-ms/retry.max-attempts/retry.backoff-initial-ms/rate-limit.requests-per-minute。所有 provider 走 OpenAI 兼容协议。"
+    },
+    {
+      "name": "unilibs.ai.providers.*.embedding-model",
+      "type": "java.lang.String",
+      "description": "该 provider 的 Embedding 模型名（P2）。null=不提供 embedding；配置后 AiEmbeddingClient 可用，vectorstore 装配依赖默认 provider 的此配置（mock 模式除外）。"
+    },
+    {
+      "name": "unilibs.ai.providers.*.rate-limit.requests-per-minute",
+      "type": "java.lang.Long",
+      "defaultValue": 0,
+      "description": "per-provider 限流（>0 生效；进程内令牌桶，多实例部署按实例数折算）。"
+    },
+    {
+      "name": "unilibs.ai.mock.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "true 时以 MockAiChatClient 替换全部真实实现（CI/本地无 key 场景）。"
+    },
+    {
+      "name": "unilibs.ai.mock.mode",
+      "type": "java.lang.String",
+      "defaultValue": "fixed",
+      "description": "fixed=恒返回 mock.response；script=按 script-file 脚本回放。"
+    },
+    {
+      "name": "unilibs.ai.mock.response",
+      "type": "java.lang.String",
+      "defaultValue": "",
+      "description": "fixed 模式固定响应体。"
+    },
+    {
+      "name": "unilibs.ai.mock.script-file",
+      "type": "java.lang.String",
+      "description": "script 模式脚本位置（classpath: 或 file:）。条目：{operation?, contains?, response}。"
+    },
+    {
+      "name": "unilibs.ai.observation.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "AiCallRecord 事件 + Micrometer 指标（P1 装配）。"
+    },
+    {
+      "name": "unilibs.ai.observation.log-prompt-digest",
+      "type": "java.lang.Boolean",
+      "defaultValue": true,
+      "description": "日志只落 prompt 摘要（前 64 字 + 长度），全文不进日志。"
+    },
+    {
+      "name": "unilibs.ai.vectorstore.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "向量库装配开关。type=memory 时框架构建 SimpleVectorStore；type=pgvector 不由框架装配——消费方自给 VectorStore Bean 并保持 false。"
+    },
+    {
+      "name": "unilibs.ai.memory.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": false,
+      "description": "会话记忆 ChatMemory 装配开关（P2）。jdbc 形态消费方自给 ChatMemoryRepository Bean。"
+    },
+    {
+      "name": "unilibs.ai.memory.max-messages",
+      "type": "java.lang.Integer",
+      "defaultValue": 20,
+      "description": "ChatMemory 窗口最大消息条数（MessageWindowChatMemory.maxMessages）。"
+    },
+    {
+      "name": "unilibs.ai.config.refresh-interval-ms",
+      "type": "java.lang.Long",
+      "defaultValue": 30000,
+      "description": "模型配置后台刷新间隔（ms）。>0 时定时从 AiModelConfigSource 重载快照（校验失败保留旧快照）；<=0 仅手动调用 AiProviderRegistry.refresh()。业务侧实现 AiModelConfigSource Bean 后，本参数同样生效。"
+    }
+  ],
+  "hints": [
+    {
+      "name": "unilibs.ai.mock.mode",
+      "values": [
+        {
+          "value": "fixed"
+        },
+        {
+          "value": "script"
+        }
+      ]
+    },
+    {
+      "name": "unilibs.ai.vectorstore.type",
+      "values": [
+        {
+          "value": "memory"
+        },
+        {
+          "value": "pgvector"
+        }
+      ]
+    }
+  ]
+}

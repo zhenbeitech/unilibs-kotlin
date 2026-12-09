@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: unilibs-ai-example
+
+unilibs:
+  ai:
+    enabled: true
+    # 测试/CI 全程 mock，无需任何 API key；需要真实调用时切 profile 并配置 providers.*
+    mock:
+      enabled: true
+      mode: script
+      script-file: classpath:ai/mock-responses.json

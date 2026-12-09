@@ -1,0 +1,2 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration = \
+tech.zhenbei.unilibs.security.config.SecurityAutoConfiguration

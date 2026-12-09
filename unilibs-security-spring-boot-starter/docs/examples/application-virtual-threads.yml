@@ -1,0 +1,31 @@
+# 虚拟线程配置示例
+# 适用于 JDK 21+ 环境
+
+spring:
+  threads:
+    virtual:
+      # 启用虚拟线程（JDK 21+ 必需）
+      enabled: true
+  
+  # 其他 Spring 配置...
+  application:
+    name: your-app
+
+---
+# 传统平台线程配置（兼容模式，JDK 8+）
+# 如果不配置 spring.threads.virtual.enabled 或设置为 false，
+# 框架会自动使用 TransmittableThreadLocal 策略
+
+spring:
+  threads:
+    virtual:
+      enabled: false  # 或者不配置此项
+  
+  # 传统线程池配置（仅在非虚拟线程模式下有效）
+  task:
+    execution:
+      pool:
+        core-size: 8
+        max-size: 16
+        queue-capacity: 100
+        keep-alive: 60s

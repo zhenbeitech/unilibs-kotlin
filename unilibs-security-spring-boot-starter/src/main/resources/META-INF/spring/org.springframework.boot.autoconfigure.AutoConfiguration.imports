@@ -1,0 +1,2 @@
+tech.zhenbei.unilibs.security.config.SecurityAutoConfiguration
+tech.zhenbei.unilibs.security.config.SecurityFilterChainAutoConfiguration

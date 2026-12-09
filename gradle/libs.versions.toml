@@ -1,0 +1,663 @@
+[versions]
+
+# 5.3.0 = Spring Boot 4.1.1 → 4.2.0 升级批（配套：spring-cloud 2025.1.3 → 2026.0.0
+# 5.3.1 = 依赖例行升级批（Jackson/Mockito/PostgreSQL 等随 Spring Boot BOM，不自持版本）——
+#         Spring AI 2.1.0 / MyBatis-Plus 3.5.18.1 / Redisson 4.8.0 / Hutool 7.0.0-M8 / weixin-java 4.8.6（agentId Int→Long 适配）等
+# 5.4.0 = 版本目录全量盘点批——已被继承 BOM（Spring Boot/Cloud/AI、Kotlin、MyBatis-Plus）管理的库条目去自持版本
+#         （驱动 / okhttp / slf4j / micrometer / spring-test / resilience4j 等 19 项）+ 死版本键清除；bouncycastle 保留有意覆盖
+#         Gradle 9.9.2 wrapper（五仓同批）
+unilibs = "5.4.0"
+
+# Build versions
+pinyin4j = "2.5.1"
+kotlin = "2.4.10"
+javaversion = "21"         # 运行时最低要求 (JVM Target)
+javaToolchain = "25"       # 编译时使用的 JDK 版本
+# gradle = "9.6.0"
+
+dokka = "2.3.0"
+
+# Spring Framework versions
+spring-boot = "4.2.0"
+spring-cloud = "2026.0.0"
+spring-ai = "2.1.0"
+
+# Database
+# MySQL / PostgreSQL / H2 驱动版本由 Spring Boot BOM 管理，不自持（与 Jackson/Mockito 同策）
+
+# Query language
+rsql-parser = "2.1.0"
+
+# IAM kit
+
+# Database Helper/ORM
+mybatis-plus = "3.5.18.1"
+mybatis-plus-join = "1.5.9"
+pagehelper = "2.1.1"
+dynamic-datasource = "4.5.0"
+druid = "1.2.28"
+
+# Redis
+redisson = "4.8.0"
+
+# MQTT versions
+paho-mqtt = "1.2.5"
+
+# HTTP/WebSocket versions
+java-websocket = "1.6.0"
+
+# Token versions
+jjwt = "0.13.0"
+
+# Utility versions
+hutool = "7.0.0-M8"
+guava = "33.8.0-jre"
+commons-collections4 = "4.6.0"
+commons-io = "2.22.0"
+commons-beanutils = "1.11.0"
+commons-text = "1.15.0"
+commons-validator = "1.10.1"
+commons-fileupload = "1.5"
+
+# Thread
+transmittable-thread-local = "2.14.5"
+
+# IP versions
+ip2region = "3.3.8"
+
+# Crypto versions
+bouncycastle = "1.87"
+
+# Document versions
+easypoi = "4.5.0"
+tika = "3.3.1"
+jsoup = "1.24.1"
+
+# Cloud Service versions
+qiniu-sdk = "7.19.0"
+aliyun-core = "4.7.10"
+aliyun-oss = "3.18.5"
+aliyun-vod = "2.16.34"
+tencent-cos = "5.6.283"
+aws-sdk = "2.59.10"
+aliyun-sms = "4.6.0"
+
+# OpenAPI versions
+springdoc-openapi = "3.1.0"
+swagger-api = "2.2.56"
+
+# WeChat versions
+wechat-lib = "4.8.6-20261108.214338"
+
+# Distributed Lock versions
+lock4j = "2.2.7"
+
+# Admin versions
+spring-boot-admin = "4.1.1"
+
+# Test versions
+embedded-redis = "0.7.3"
+
+# Testcontainers versions
+# 注意: testcontainers 2.x 仅发布了核心工件 (org.testcontainers:testcontainers)，
+# 各模块工件 (elasticsearch / junit-jupiter / kafka 等) 仍停留在 1.21.x。
+# Spring Boot 4.1.0 BOM 把核心锁到 2.0.5，但模块工件在 2.0.5 下根本不存在 (404)。
+# 因此模块工件必须显式使用 1.21.x 才能解析。
+testcontainers = "2.0.5"
+testcontainers-modules = "1.21.4"
+
+
+#
+#
+#
+[libraries]
+pinyin4j = { module = "com.belerweb:pinyin4j", version.ref = "pinyin4j" }
+# Unilibs modules - 使用当前项目版本
+unilibs-dependencies = { module = "tech.zhenbei:unilibs-dependencies", version.ref = "unilibs" }
+unilibs-common = { module = "tech.zhenbei:unilibs-common", version.ref = "unilibs" }
+# REST 协议件全家桶（problem+json 错误契约 / 分页 / RSQL 骨架 / 统一出口；5.2.0 自
+# unilibs-query 并入归位，对齐 unilibs-go/rest 六包形态）
+unilibs-rest = { module = "tech.zhenbei:unilibs-rest", version.ref = "unilibs" }
+unilibs-i18n-spring-boot-starter = { module = "tech.zhenbei:unilibs-i18n-spring-boot-starter", version.ref = "unilibs" }
+unilibs-logger-spring-boot-starter = { module = "tech.zhenbei:unilibs-logger-spring-boot-starter", version.ref = "unilibs" }
+unilibs-ip-spring-boot-starter = { module = "tech.zhenbei:unilibs-ip-spring-boot-starter", version.ref = "unilibs" }
+unilibs-mybatis-spring-boot-starter = { module = "tech.zhenbei:unilibs-mybatis-spring-boot-starter", version.ref = "unilibs" }
+unilibs-redis-spring-boot-starter = { module = "tech.zhenbei:unilibs-redis-spring-boot-starter", version.ref = "unilibs" }
+unilibs-elasticsearch-spring-boot-starter = { module = "tech.zhenbei:unilibs-elasticsearch-spring-boot-starter", version.ref = "unilibs" }
+unilibs-kafka-spring-boot-starter = { module = "tech.zhenbei:unilibs-kafka-spring-boot-starter", version.ref = "unilibs" }
+unilibs-mqtt-spring-boot-starter = { module = "tech.zhenbei:unilibs-mqtt-spring-boot-starter", version.ref = "unilibs" }
+unilibs-cloud-spring-boot-starter = { module = "tech.zhenbei:unilibs-cloud-spring-boot-starter", version.ref = "unilibs" }
+unilibs-resource-spring-boot-starter = { module = "tech.zhenbei:unilibs-resource-spring-boot-starter", version.ref = "unilibs" }
+unilibs-web-spring-boot-starter = { module = "tech.zhenbei:unilibs-web-spring-boot-starter", version.ref = "unilibs" }
+unilibs-websocket-spring-boot-starter = { module = "tech.zhenbei:unilibs-websocket-spring-boot-starter", version.ref = "unilibs" }
+unilibs-security-spring-boot-starter = { module = "tech.zhenbei:unilibs-security-spring-boot-starter", version.ref = "unilibs" }
+unilibs-job-core = { module = "tech.zhenbei:unilibs-job-core", version.ref = "unilibs" }
+unilibs-job-spring-boot-starter = { module = "tech.zhenbei:unilibs-job-spring-boot-starter", version.ref = "unilibs" }
+unilibs-openapi-spring-boot-starter = { module = "tech.zhenbei:unilibs-openapi-spring-boot-starter", version.ref = "unilibs" }
+unilibs-sms-spring-boot-starter = { module = "tech.zhenbei:unilibs-sms-spring-boot-starter", version.ref = "unilibs" }
+unilibs-wecom-spring-boot-starter = { module = "tech.zhenbei:unilibs-wecom-spring-boot-starter", version.ref = "unilibs" }
+unilibs-wehook-core = { module = "tech.zhenbei:unilibs-wehook-core", version.ref = "unilibs" }
+unilibs-wehook-client = { module = "tech.zhenbei:unilibs-wehook-client", version.ref = "unilibs" }
+unilibs-wehook-relay = { module = "tech.zhenbei:unilibs-wehook-relay", version.ref = "unilibs" }
+unilibs-wehook-spring-boot-starter = { module = "tech.zhenbei:unilibs-wehook-spring-boot-starter", version.ref = "unilibs" }
+unilibs-wechat-spring-boot-starter = { module = "tech.zhenbei:unilibs-wechat-spring-boot-starter", version.ref = "unilibs" }
+unilibs-ai-spring-boot-starter = { module = "tech.zhenbei:unilibs-ai-spring-boot-starter", version.ref = "unilibs" }
+# Shared search API and Redis adapter; source data and business policies belong to the host.
+unilibs-search-api = { module = "tech.zhenbei:unilibs-search-api", version.ref = "unilibs" }
+unilibs-search-redis = { module = "tech.zhenbei:unilibs-search-redis", version.ref = "unilibs" }
+# Shared metadata contracts, engine, and assembly; persistence belongs to the host.
+unilibs-metadata-api = { module = "tech.zhenbei:unilibs-metadata-api", version.ref = "unilibs" }
+unilibs-metadata-core = { module = "tech.zhenbei:unilibs-metadata-core", version.ref = "unilibs" }
+unilibs-metadata-spring-boot-starter = { module = "tech.zhenbei:unilibs-metadata-spring-boot-starter", version.ref = "unilibs" }
+# DSL contracts (2026-10-18 family alignment); engine/kernel lives in -core.
+unilibs-dsl-api = { module = "tech.zhenbei:unilibs-dsl-api", version.ref = "unilibs" }
+unilibs-dsl-core = { module = "tech.zhenbei:unilibs-dsl-core", version.ref = "unilibs" }
+unilibs-dsl-spring-boot-starter = { module = "tech.zhenbei:unilibs-dsl-spring-boot-starter", version.ref = "unilibs" }
+unilibs-jooq-spring-boot-starter = { module = "tech.zhenbei:unilibs-jooq-spring-boot-starter", version.ref = "unilibs" }
+unilibs-iam-api = { module = "tech.zhenbei:unilibs-iam-api", version.ref = "unilibs" }
+unilibs-iam-local-biz = { module = "tech.zhenbei:unilibs-iam-local-biz", version.ref = "unilibs" }
+unilibs-iam-local-spring-boot-starter = { module = "tech.zhenbei:unilibs-iam-local-spring-boot-starter", version.ref = "unilibs" }
+
+# IAM kit（Java 原文迁入模块的外部依赖）
+jspecify = { module = "org.jspecify:jspecify" }
+mybatis-plus-annotation = { module = "com.baomidou:mybatis-plus-annotation" }
+spring-security-crypto = { module = "org.springframework.security:spring-security-crypto" }
+lombok = { module = "org.projectlombok:lombok" }
+# jackson-annotations 是 Jackson 2/3 两代共用的注解构件（包名只有这一个，J3 官方未迁移）；
+# databind/core 全家族已统一 tools.jackson（Jackson 3），不再保留 J2 别名
+jackson2-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
+
+# Kotlin
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+
+# Spring Framework
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+# https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-dependencies
+spring-cloud-dependencies = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
+spring-ai-bom = { module = "org.springframework.ai:spring-ai-bom", version.ref = "spring-ai" }
+
+# Platform BOMs
+kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
+
+
+
+# Spring Boot 4.0 autoconfigure 模块化架构说明：
+# --------------------------------------------------
+# Spring Boot 4.0 将原先的 spring-boot-autoconfigure 单体包拆分为多个独立模块：
+#   - spring-boot-webmvc (传统 Servlet Web 应用)
+#   - spring-boot-webflux (响应式 Web 应用)
+#   - spring-boot-data-jdbc (JDBC 数据访问)
+#   - spring-boot-data-elasticsearch (Elasticsearch 支持)
+#   - spring-boot-data-redis (Redis 支持)
+#   - spring-boot-jackson (Jackson 支持)
+#   - spring-boot-validation (Validation 支持)
+#   - spring-boot-security (Security 支持)
+#   - spring-boot-servlet (Servlet 支持)
+#   - spring-boot-tomcat (Tomcat 支持)
+#   - spring-boot-aspectj (AspectJ AOP 支持)
+#   - spring-boot-kafka (Kafka 支持)
+#   - 等更多细分模块
+#
+# 最佳实践：
+# 1. 使用专用 Starter：
+#    - spring-boot-starter-webmvc (替代 spring-boot-starter-web)
+#    - spring-boot-starter-data-elasticsearch
+#    - spring-boot-starter-kafka
+#    - spring-boot-starter-aspectj (替代 spring-boot-starter + spring-aop)
+#
+# 2. 测试依赖使用对应的测试 Starter：
+#    - spring-boot-starter-webmvc-test
+#    - spring-boot-starter-data-elasticsearch-test
+#    - spring-boot-starter-data-redis-test
+#    - spring-boot-starter-kafka-test
+#    - spring-boot-starter-security-test
+#    - spring-boot-starter-jdbc-test
+#
+# 3. 自定义 Starter 开发：
+#    - 仍然依赖 spring-boot-autoconfigure 核心模块
+#    - Spring Boot 会自动引入所需的细分模块
+#
+# 优势：
+#   - 启动更快：只加载实际使用的自动配置
+#   - 内存更少：减少 25-30% 的内存占用
+#   - 配置更精准：明确的模块边界
+# --------------------------------------------------
+# Spring Boot - Core & Starters
+# Spring Framework Core
+spring-context = { module = "org.springframework:spring-context" }
+aspectjweaver = { module = "org.aspectj:aspectjweaver" }
+aspectj = { module = "org.aspectj:aspectjrt" }
+spring-boot-starter-aspectj = { module = "org.springframework.boot:spring-boot-starter-aspectj" }
+spring-aop = { module = "org.springframework:spring-aop" }
+spring-boot-starter-aop = { module = "org.springframework.boot:spring-boot-starter-aop" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-autoconfigure-processor = { module = "org.springframework.boot:spring-boot-autoconfigure-processor" }
+spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor" }
+spring-boot = { module = "org.springframework.boot:spring-boot" }
+spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
+
+# Spring Web
+spring-webmvc = { module = "org.springframework:spring-webmvc" }
+spring-web = { module = "org.springframework:spring-web" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+
+# Spring Cloud
+spring-cloud-starter = { module = "org.springframework.cloud:spring-cloud-starter" }
+spring-cloud-starter-loadbalancer = { module = "org.springframework.cloud:spring-cloud-starter-loadbalancer" }
+spring-cloud-starter-circuitbreaker-resilience4j = { module = "org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j" }
+spring-cloud-starter-openfeign = { module = "org.springframework.cloud:spring-cloud-starter-openfeign" }
+spring-cloud-starter-consul-discovery = { module = "org.springframework.cloud:spring-cloud-starter-consul-discovery" }
+spring-cloud-starter-netflix-eureka-client = { module = "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client" }
+spring-cloud-starter-config = { module = "org.springframework.cloud:spring-cloud-starter-config" }
+spring-cloud-starter-consul-config = { module = "org.springframework.cloud:spring-cloud-starter-consul-config" }
+
+# Spring AI
+spring-ai-model = { module = "org.springframework.ai:spring-ai-model" }
+spring-ai-client-chat = { module = "org.springframework.ai:spring-ai-client-chat" }
+spring-ai-openai = { module = "org.springframework.ai:spring-ai-openai" }
+spring-ai-retry = { module = "org.springframework.ai:spring-ai-retry" }
+spring-ai-starter-model-openai = { module = "org.springframework.ai:spring-ai-starter-model-openai" }
+spring-ai-starter-model-ollama = { module = "org.springframework.ai:spring-ai-starter-model-ollama" }
+# 注意：spring-ai-starter-model-azure-openai 在 Spring AI 2.0.0 中已被移除（最新仅到 1.0.0）。
+# Azure OpenAI 功能已统一到 spring-ai-starter-model-openai，通过其 Azure 专属配置属性使用。
+spring-ai-vector-store = { module = "org.springframework.ai:spring-ai-vector-store" }
+spring-ai-pdf-document-reader = { module = "org.springframework.ai:spring-ai-pdf-document-reader" }
+spring-ai-tika-document-reader = { module = "org.springframework.ai:spring-ai-tika-document-reader" }
+
+
+
+# Jakarta
+#jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api", version.ref = "jakarta-validation" }
+#jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "jakarta-servlet" }
+jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api" }
+jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api" }
+
+# Logging
+slf4j-api = { module = "org.slf4j:slf4j-api" }
+
+# JSON processing
+jackson-core = { module = "tools.jackson.core:jackson-core" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
+jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
+# https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-jackson
+spring-boot-jackson = { module = "org.springframework.boot:spring-boot-jackson" }
+spring-boot-starter-jackson = { module = "org.springframework.boot:spring-boot-starter-jackson" }
+
+# Data
+# https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-data-jpa
+spring-boot-data-jpa = { module = "org.springframework.boot:spring-boot-data-jpa" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-data-mongodb = { module = "org.springframework.boot:spring-boot-starter-data-mongodb" }
+# Database
+mysql-connector = { module = "com.mysql:mysql-connector-j" }
+postgresql = { module = "org.postgresql:postgresql" }
+h2-database = { module = "com.h2database:h2" }
+druid = { module = "com.alibaba:druid-spring-boot-3-starter", version.ref = "druid" }
+
+# Database Helper
+mybatis-plus-bom = { module = "com.baomidou:mybatis-plus-bom", version.ref = "mybatis-plus" }
+mybatis-plus-boot-starter = { module = "com.baomidou:mybatis-plus-spring-boot3-starter" }
+mybatis-plus-jsqlparser = { module = "com.baomidou:mybatis-plus-jsqlparser" }
+mybatis-plus-join = { module = "com.github.yulichang:mybatis-plus-join-boot-starter", version.ref = "mybatis-plus-join" }
+dynamic-datasource = { module = "com.baomidou:dynamic-datasource-spring-boot3-starter", version.ref = "dynamic-datasource" }
+pagehelper = { module = "com.github.pagehelper:pagehelper-spring-boot-starter", version.ref = "pagehelper" }
+
+# jOOQ (版本由 Spring Boot 4.1.0 BOM 管理，不在此显式声明版本)
+# 注意：spring-boot-starter-jooq 才是正确入口，它额外引入 spring-boot-jooq 模块
+# （含 DefaultConfigurationCustomizer 与 Spring 官方 JooqAutoConfiguration）。
+# 裸 org.jooq:jooq 不含这些 Spring Boot 扩展点。
+jooq = { module = "org.jooq:jooq" }
+spring-boot-jooq = { module = "org.springframework.boot:spring-boot-jooq" }
+spring-boot-starter-jooq = { module = "org.springframework.boot:spring-boot-starter-jooq" }
+
+# RSQL/FIQL 查询语言解析（仅依赖 jooq 的模块使用）
+rsql-parser = { module = "cz.jirutka.rsql:rsql-parser", version.ref = "rsql-parser" }
+
+# Redis
+spring-boot-starter-cache = { module = "org.springframework.boot:spring-boot-starter-cache" }
+# https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-data-redis
+spring-data-redis = { module = "org.springframework.data:spring-data-redis" }
+spring-boot-data-redis = { module = "org.springframework.boot:spring-boot-starter-data-redis" }
+spring-boot-starter-data-redis = { module = "org.springframework.boot:spring-boot-starter-data-redis" }
+redisson = { module = "org.redisson:redisson", version.ref = "redisson" }
+redisson-spring-data = { module = "org.redisson:redisson-spring-data-41", version.ref = "redisson" }
+redisson-spring-boot-starter = { module = "org.redisson:redisson-spring-boot-starter", version.ref = "redisson" }
+jedis = { module = "redis.clients:jedis" }
+# Redis Test
+embedded-redis = { module = "it.ozimov:embedded-redis", version.ref = "embedded-redis" }
+spring-boot-starter-data-redis-test = { module = "org.springframework.boot:spring-boot-starter-data-redis-test" }
+
+# Elasticsearch
+elasticsearch-java = { module = "co.elastic.clients:elasticsearch-java" }
+elasticsearch-rest-client = { module = "org.elasticsearch.client:elasticsearch-rest-client" }
+spring-data-elasticsearch = { module = "org.springframework.data:spring-data-elasticsearch" }
+# https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-data-elasticsearch
+spring-boot-data-elasticsearch = { module = "org.springframework.boot:spring-boot-starter-data-elasticsearch" }
+spring-boot-starter-data-elasticsearch = { module = "org.springframework.boot:spring-boot-starter-data-elasticsearch" }
+
+# Integration
+# https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-integration
+spring-boot-integration = { module = "org.springframework.boot:spring-boot-integration" }
+spring-boot-starter-integration = { module = "org.springframework.boot:spring-boot-starter-integration" }
+# spring-boot-starter-integration-test
+spring-boot-starter-integration-test = { module = "org.springframework.boot:spring-boot-starter-integration-test" }
+
+# MQTT & Integration
+paho-mqtt-v3 = { module = "org.eclipse.paho:org.eclipse.paho.client.mqttv3", version.ref = "paho-mqtt" }
+paho-mqtt-v5 = { module = "org.eclipse.paho:org.eclipse.paho.mqttv5.client", version.ref = "paho-mqtt" }
+spring-integration-mqtt = { module = "org.springframework.integration:spring-integration-mqtt" }
+
+# Kafka
+spring-kafka = { module = "org.springframework.kafka:spring-kafka" }
+spring-integration-kafka = { module = "org.springframework.integration:spring-integration-kafka" }
+# https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-kafka
+spring-boot-kafka = { module = "org.springframework.boot:spring-boot-kafka" }
+spring-boot-starter-kafka = { module = "org.springframework.boot:spring-boot-starter-kafka" }
+# Spring Kafka Test
+spring-boot-starter-kafka-test = { module = "org.springframework.boot:spring-boot-starter-kafka-test" }
+testcontainers-kafka = { module = "org.testcontainers:kafka", version.ref = "testcontainers" }
+spring-kafka-test = { module = "org.springframework.kafka:spring-kafka-test" }
+
+# HTTP/WebSocket
+okhttp = { module = "com.squareup.okhttp3:okhttp" }
+okhttp-sse = { module = "com.squareup.okhttp3:okhttp-sse" }
+okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor" }
+java-websocket = { module = "org.java-websocket:Java-WebSocket", version.ref = "java-websocket" }
+spring-boot-starter-websocket = { module = "org.springframework.boot:spring-boot-starter-websocket" }
+
+# Spring Security Test
+spring-boot-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-security-test = { module = "org.springframework.boot:spring-boot-starter-security-test" }
+spring-security-test = { module = "org.springframework.security:spring-security-test" }
+
+# Job
+spring-boot-starter-quartz = { module = "org.springframework.boot:spring-boot-starter-quartz" }
+
+# Token
+jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
+jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
+jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
+
+# Template
+spring-boot-starter-thymeleaf = { module = "org.springframework.boot:spring-boot-starter-thymeleaf" }
+spring-boot-starter-freemarker = { module = "org.springframework.boot:spring-boot-starter-freemarker" }
+
+# Utilities
+hutool = { module = "cn.hutool.v7:hutool-all", version.ref = "hutool" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3" }
+commons-collections4 = { module = "org.apache.commons:commons-collections4", version.ref = "commons-collections4" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+transmittable-thread-local = { module = "com.alibaba:transmittable-thread-local", version.ref = "transmittable-thread-local" }
+commons-beanutils = { module = "commons-beanutils:commons-beanutils", version.ref = "commons-beanutils" }
+commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
+commons-validator = { module = "commons-validator:commons-validator", version.ref = "commons-validator" }
+commons-fileupload = { module = "commons-fileupload:commons-fileupload", version.ref = "commons-fileupload" }
+
+# IP
+ip2region = { module = "org.lionsoul:ip2region", version.ref = "ip2region" }
+
+# Crypto
+bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+
+# Safety
+resilience4j-ratelimiter = { module = "io.github.resilience4j:resilience4j-ratelimiter" }
+resilience4j-spring-boot3 = { module = "io.github.resilience4j:resilience4j-spring-boot3" }
+
+# Monitoring
+micrometer-core = { module = "io.micrometer:micrometer-core" }
+micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }
+
+# Document
+easypoi-base = { module = "cn.afterturn:easypoi-base", version.ref = "easypoi" }
+easypoi-web = { module = "cn.afterturn:easypoi-web", version.ref = "easypoi" }
+easypoi-annotation = { module = "cn.afterturn:easypoi-annotation", version.ref = "easypoi" }
+tika-core = { module = "org.apache.tika:tika-core", version.ref = "tika" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+
+# Cloud Services
+qiniu-sdk = { module = "com.qiniu:qiniu-java-sdk", version.ref = "qiniu-sdk" }
+aliyun-core = { module = "com.aliyun:aliyun-java-sdk-core", version.ref = "aliyun-core" }
+aliyun-oss = { module = "com.aliyun.oss:aliyun-sdk-oss", version.ref = "aliyun-oss" }
+aliyun-vod = { module = "com.aliyun:aliyun-java-sdk-vod", version.ref = "aliyun-vod" }
+tencent-cos = { module = "com.qcloud:cos_api", version.ref = "tencent-cos" }
+aws-sdk-s3 = { module = "software.amazon.awssdk:s3", version.ref = "aws-sdk" }
+aws-sdk-url-connection-client = { module = "software.amazon.awssdk:url-connection-client", version.ref = "aws-sdk" }
+aliyun-sms = { module = "com.aliyun:dysmsapi20170525", version.ref = "aliyun-sms" }
+
+# OpenAPI
+# https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui
+springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc-openapi" }
+swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations", version.ref = "swagger-api" }
+swagger-annotations-jakarta = { module = "io.swagger.core.v3:swagger-annotations-jakarta", version.ref = "swagger-api" }
+
+# WeChat
+wechat-cp = { module = "com.github.binarywang:weixin-java-cp", version.ref = "wechat-lib" }
+wechat-mp = { module = "com.github.binarywang:weixin-java-mp", version.ref = "wechat-lib" }
+wechat-miniapp = { module = "com.github.binarywang:weixin-java-miniapp", version.ref = "wechat-lib" }
+wechat-open = { module = "com.github.binarywang:weixin-java-open", version.ref = "wechat-lib" }
+wechat-pay = { module = "com.github.binarywang:weixin-java-pay", version.ref = "wechat-lib" }
+
+# Distributed Lock
+lock4j = { module = "com.baomidou:lock4j-redisson-spring-boot-starter", version.ref = "lock4j" }
+
+# Admin
+spring-boot-admin = { module = "de.codecentric:spring-boot-admin-starter-server", version.ref = "spring-boot-admin" }
+
+
+#
+#
+# Test
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test" }
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+# assertj 版本由 spring-boot-dependencies BOM 管理（unilibs-iam-api testFixtures TCK 用）
+assertj-core = { module = "org.assertj:assertj-core" }
+
+# Spring Boot test
+spring-test = { module = "org.springframework:spring-test" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+
+# Spring Boot JDBC
+spring-boot-starter-jdbc-test = { module = "org.springframework.boot:spring-boot-starter-jdbc-test" }
+
+# Testcontainers
+spring-boot-starter-data-elasticsearch-test = { module = "org.springframework.boot:spring-boot-starter-data-elasticsearch-test" }
+testcontainers-elasticsearch = { module = "org.testcontainers:elasticsearch", version.ref = "testcontainers-modules" }
+testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter", version.ref = "testcontainers-modules" }
+
+
+#
+#
+# Bundles
+[bundles]
+# Spring Boot common
+spring-boot-common = [
+    "spring-boot-starter",
+    "spring-boot-starter-webmvc",
+    "spring-boot-starter-validation",
+    "spring-boot-starter-aop"
+]
+
+# Logger
+logger = [
+    "aspectj"
+]
+
+# Kafka
+kafka = [
+    "spring-kafka",
+    "spring-integration-kafka",
+]
+
+# Database
+database = [
+    "mybatis-plus-boot-starter",
+    "mybatis-plus-jsqlparser",
+    "mybatis-plus-join",
+    #    "dynamic-datasource",
+    #    "druid"
+]
+
+# MyBatis
+mybatis = [
+    "mybatis-plus-boot-starter",
+    "mybatis-plus-jsqlparser",
+    "mybatis-plus-join",
+    "pagehelper"
+    #    "dynamic-datasource",
+    #    "druid",
+    # "mysql-connector"
+]
+
+# Redis
+redis = [
+    "redisson",
+    "redisson-spring-data"
+]
+
+# Redis with cache
+redis-cache = [
+    #    "spring-boot-starter-data-redis",
+    #    "spring-boot-starter-cache",
+    #    "redisson-spring-boot-starter",
+    "redisson-spring-data",
+    "jedis"
+]
+
+# MQTT
+mqtt = [
+    "paho-mqtt-v3",
+    "paho-mqtt-v5",
+    "spring-integration-mqtt",
+]
+
+# HTTP Client
+http-client = [
+    "okhttp",
+    "okhttp-sse",
+    "okhttp-logging"
+]
+
+# Web
+web = [
+    "spring-boot-starter-webmvc",
+    "spring-boot-starter-validation"
+]
+
+# Security
+security = [
+    "spring-boot-starter-security"
+]
+
+# JWT
+jwt = [
+    "jjwt-api",
+    "jjwt-impl",
+    "jjwt-jackson"
+]
+
+# Utilities
+utilities = [
+    "guava",
+    "commons-lang3",
+    "commons-collections4",
+    "commons-io",
+    "hutool"
+]
+
+# Kotlin
+kotlin = [
+    "kotlin-stdlib",
+    "kotlin-reflect"
+]
+
+# Document processing
+document = [
+    "easypoi-base",
+    "easypoi-web",
+    "easypoi-annotation",
+    "tika-core",
+    "jsoup"
+]
+
+# WeChat
+wechat = [
+    "wechat-cp",
+    "wechat-mp",
+    "wechat-miniapp",
+    "wechat-open",
+    "wechat-pay"
+]
+
+# WeCom (企业微信)
+wecom = [
+    "wechat-cp",
+    "okhttp",
+    "okhttp-logging"
+]
+
+# Wehook（企微 Hook 协议客户端：厂商 /wxwork REST）
+wehook = [
+    "okhttp",
+    "okhttp-logging"
+]
+
+# Test
+test = [
+    "kotlin-test-junit5",
+    "junit-jupiter"
+]
+
+# OpenAPI
+openapi = [
+    "springdoc-openapi-starter-webmvc-ui"
+]
+
+# IP
+ip = [
+    "ip2region",
+    "okhttp"
+]
+
+# Resource
+resource = [
+    "qiniu-sdk",
+    "aliyun-oss",
+    "aliyun-core",
+    "aliyun-vod",
+    "tencent-cos",
+    "aws-sdk-s3",
+    "aws-sdk-url-connection-client",
+    "tika-core",
+    "okhttp",
+    "okhttp-logging"
+]
+
+#
+#
+#
+[plugins]
+# Kotlin plugins
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+kotlin-jpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
+
+# Spring plugins
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7" }
+
+# Publishing
+maven-publish = { id = "maven-publish" }
+java-platform = { id = "java-platform" }
+java-library = { id = "java-library" }
+
+# Documentation
+# 引入 Dokka 用于生成高质量文档 (推荐)
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

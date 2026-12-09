@@ -1,0 +1,3 @@
+tech.zhenbei.unilibs.job.config.QuartzAutoConfiguration
+tech.zhenbei.unilibs.job.config.AsyncAutoConfiguration
+tech.zhenbei.unilibs.job.config.VirtualThreadAsyncAutoConfiguration

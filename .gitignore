@@ -1,0 +1,68 @@
+# Gradle
+.gradle/
+bin/
+# 注意：不能直接用裸 build/ 规则，否则会误伤 build-logic 源码包
+# tech/zhenbei/build/conventions/ 下的插件实现类，导致 clone 后
+# build-logic/src 缺失、convention plugin 无法编译（报找不到 implementation class）。
+# 改为精确锚定各模块的构建产物目录：
+/build/
+unilibs-*/build/
+# 分组目录下的嵌套模块（如 unilibs-dsl/unilibs-dsl-core）同规则
+unilibs-*/*/build/
+build-logic/build/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+.kotlin/
+.spec-workflow/
+
+# Eclipse
+.project
+.metadata
+.classpath
+.settings/
+bin/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+
+# OS generated files
+Thumbs.db
+
+# Java
+*.class
+
+# Maven (in case of mixed projects)
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# Kotlin
+*.kt.backup
+# buildSrc 构建产物（2026-09-23 新增 buildSrc：版本目录发布插件）
+buildSrc/build/

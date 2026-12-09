@@ -1,0 +1,16 @@
+[
+  {
+    "operation": "example-structured",
+    "response": "{\"reply\":\"你好，我是 mock 客服\",\"handoffRequired\":false}"
+  },
+  {
+    "contains": "转人工",
+    "response": "{\"reply\":\"已为您转接人工客服\",\"handoff_required\":true}"
+  },
+  {
+    "response": "兜底第一条"
+  },
+  {
+    "response": "兜底第二条"
+  }
+]
